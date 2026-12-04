@@ -35,6 +35,7 @@ local settings are stored in `$WHRUNKIT_DATADIR/_settings/`
   - `letsencryptemail` - email address for automatic letsencrypt accounts (and future eg. chtatplane proxy use?)
   - `publichostname` - used as WEBHAREPROXY_ADMINHOSTNAME, hosts a control interface for the proxy (and future eg. chtatplane proxy use? or usable by webhare to
   - `upload-state-urls` - URLs to upload runkit state to every 5 minutes
+  - `keep-images.d/` - every file in this directory lists image references (one per line) that the daily maintenance must not remove, even if no container is using them. For images of containers that runkit doesn't manage itself
 - `_proxy/`
   - `container.image` - image to use for the proxy server
 

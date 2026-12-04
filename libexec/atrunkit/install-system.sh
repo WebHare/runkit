@@ -40,7 +40,8 @@ HERE
 cat > /etc/systemd/system/runkit-daily-maintenance.timer << HERE
 [Unit]
 Description=runkit daily maintenance
-Requires=runkit-daily-maintenance.service
+# No Requires= on the service here: that starts the service whenever the timer starts, ie. at every boot. The image
+# cleanup then races the containers that are still starting and removes the images they need.
 
 [Timer]
 Unit=runkit-daily-maintenance.service
