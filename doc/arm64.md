@@ -34,7 +34,7 @@ Installing on a Pi:
 ```bash
 # First window
 sudo -i
-curl https://gitlab.com/webhare/runkit/-/raw/main/install.sh | bash
+curl https://raw.githubusercontent.com/webhare/runkit/main/install.sh | bash
 runkit create-server --default --image docker.io/unilynx/pihare-platform pihare
 runkit @pihare run-webhare
 

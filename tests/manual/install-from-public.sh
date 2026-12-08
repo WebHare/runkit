@@ -11,4 +11,4 @@ export WHRUNKIT_INSTALLTO="$TESTOUTPUTROOT/runkit"
 # prevent clobbering .bashrc
 export WHRUNKIT_INSTALLBASHRC="$TESTOUTPUTROOT/bashrc"
 
-curl https://gitlab.com/webhare/runkit/-/raw/main/install.sh | bash
+curl https://raw.githubusercontent.com/webhare/runkit/main/install.sh | bash

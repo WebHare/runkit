@@ -30,7 +30,7 @@ show_commandfile_help() # instr filename
   echo "$(right_pad "$COMMAND") $SHORT"
 }
 
-echo "webhare-runkit: Manage and restore WebHare installations - https://gitlab.com/webhare/runkit"
+echo "webhare-runkit: Manage and restore WebHare installations - https://github.com/webhare/runkit"
 echo ""
 
 echo "* runkit global commands (runkit <cmd> ...)"

@@ -27,7 +27,7 @@ fi
 
 if [ ! -d "$WHRUNKIT_INSTALLTO" ]; then
   echo "Cloning runkit to $WHRUNKIT_INSTALLTO"
-  git clone https://gitlab.com/webhare/runkit.git "$WHRUNKIT_INSTALLTO"
+  git clone https://github.com/webhare/runkit.git "$WHRUNKIT_INSTALLTO"
 fi
 
 if ! grep -q '# webhare-runkit setup' "$WHRUNKIT_INSTALLBASHRC" 2>/dev/null ; then
