@@ -3,15 +3,15 @@ The runkit is a collection of tools for running WebHare on desktops and servers 
 
 To get started immediately:
 ```bash
-curl https://gitlab.com/webhare/runkit/-/raw/main/install.sh | bash
+curl https://raw.githubusercontent.com/webhare/runkit/main/install.sh | bash
 ```
 
 Which will clone the repository *and* install the `runkit` command in your bash shell. (If you're a different shell, run `bash` to get
 runkit shell integration to work)
 
 You can also clone the repository using either of:
-- `git clone git@gitlab.com:webhare/runkit.git webhare-runkit`
-- `git clone https://gitlab.com/webhare/runkit.git webhare-runkit`
+- `git clone git@github.com:webhare/runkit.git webhare-runkit`
+- `git clone https://github.com/webhare/runkit.git webhare-runkit`
 
 You can then add `eval $(~/webhare-runkit/bin/runkit setupmyshell)` to your shell to get bash integration, invoke `webhare-runkit/bin/runkit` manually
 or add it to your path. All examples below assume that `runkit` will invoke `bin/runkit` from this project.

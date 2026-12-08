@@ -31,7 +31,7 @@ done
 
 cd "$WHRUNKIT_ROOT" || exit 1
 
-HTTPSORIGIN="https://gitlab.com/webhare/runkit.git"
+HTTPSORIGIN="https://github.com/webhare/runkit.git"
 
 if [ "$(git remote get-url https-origin 2>/dev/null)" != "$HTTPSORIGIN" ]; then
   echo Fix https-origin

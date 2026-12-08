@@ -242,7 +242,7 @@ function settargetdir() {
 
       if [ "$WHRUNKIT_TARGETSERVER" == "default" ]; then
         echo "No server is listening on port 13679 - cannot find the default"
-        echo "See also: https://gitlab.com/webhare/runkit#managing-webhare-installations"
+        echo "See also: https://github.com/webhare/runkit#managing-webhare-installations"
         exit 1
       fi
     fi
@@ -391,7 +391,7 @@ get_runkit_var()
   case "$TOGET" in
     forgeroot)
       RESULT="$(cat "$WHRUNKIT_DATADIR"/_settings/forgeroot 2>/dev/null || true)"
-      [ -n "$RESULT" ] || RESULT="https://gitlab.com/webhare/"
+      [ -n "$RESULT" ] || RESULT="https://github.com/webhare/"
       ;;
     defaultnetworkprefix)
       RESULT="10.15.19"
