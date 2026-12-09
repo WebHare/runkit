@@ -79,7 +79,7 @@ done
 
 if [ "$RESCUEMODE" == "1" ]; then #configure container for rescue
   if [ -n "$DETACH" ] || [ -n "$ASSERVICE" ]; then
-    CONTAINER_CMDLINE+=(bash -c "/bin/sleep 604800") # pid 1 is not killable, this makes the sleep killable
+    CONTAINER_CMDLINE+=(bash -c "trap 'exit 0' TERM INT; sleep infinity & wait") # bash as pid 1 reaps orphaned processes (no zombies), the trap makes podman stop end the container right away
   else # we can only run /bin/bash in foreground mode as it would cause container shutdowns when running in the background due to bash autologout
     CONTAINER_CMDLINE+=(wh shell)
     CONTAINEROPTIONS+=(-ti)
@@ -238,7 +238,7 @@ ExecStartPre=-podman stop $WHRUNKIT_CONTAINERNAME
 ExecStartPre=-podman rm -f -v $WHRUNKIT_CONTAINERNAME
 
 # Start the container
-ExecStart=${CMDLINE[@]}
+ExecStart=$(systemd_cmdline "${CMDLINE[@]}")
 
 # Signal hooks about container restart. This can be used to eg. update external monitoring immediately
 ExecStartPost=-"$WHRUNKIT_ROOT/bin/runkit" __oncontainerchange started "$WHRUNKIT_CONTAINERNAME"

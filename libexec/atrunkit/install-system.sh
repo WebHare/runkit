@@ -4,13 +4,40 @@
 
 set -eo pipefail
 
-if ! hash systemctl 2>/dev/null ; then
-  echo "No systemctl - cannot install system-setup"
+HAREBOOT=""
+while true; do
+  if [ "$1" == "--hareboot" ]; then
+    HAREBOOT="1"
+    shift
+  elif [[ "$1" =~ ^- ]]; then
+    echo "Invalid switch '$1'"
+    exit 1
+  else
+    break
+  fi
+done
+
+if [ -n "$1" ]; then
+  echo "Syntax: runkit install-system [--hareboot]"
   exit 1
 fi
 
+if [ -n "$HAREBOOT" ]; then
+  # Hareboot images ship the units in /usr/lib so they don't conflict with units in /etc (eg. installed by an earlier
+  # install-system without --hareboot). This runs while the image is built, so systemctl may not be usable
+  UNITDIR=/usr/lib/systemd/system
+  UNITPREFIX=hareboot-
+else
+  if ! hash systemctl 2>/dev/null ; then
+    echo "No systemctl - cannot install system-setup"
+    exit 1
+  fi
+  UNITDIR=/etc/systemd/system
+  UNITPREFIX=
+fi
+
 # TODO using a temp file is nicer
-cat > /etc/systemd/system/runkit-system-setup.service << HERE
+cat > "$UNITDIR/${UNITPREFIX}runkit-system-setup.service" << HERE
 [Unit]
 Description=Automatically fix system configuration for WebHare
 
@@ -25,10 +52,10 @@ WantedBy=multi-user.target
 HERE
 
 ######### Runkit daily maintenance
-cat > /etc/systemd/system/runkit-daily-maintenance.service << HERE
+cat > "$UNITDIR/${UNITPREFIX}runkit-daily-maintenance.service" << HERE
 [Unit]
 Description=runkit daily maintenance
-Wants=runkit-daily-maintenance.timer
+Wants=${UNITPREFIX}runkit-daily-maintenance.timer
 
 [Service]
 Type=oneshot
@@ -37,14 +64,14 @@ Type=oneshot
 ExecStart=/bin/bash "$WHRUNKIT_ROOT"/bin/runkit __daily-maintenance
 HERE
 
-cat > /etc/systemd/system/runkit-daily-maintenance.timer << HERE
+cat > "$UNITDIR/${UNITPREFIX}runkit-daily-maintenance.timer" << HERE
 [Unit]
 Description=runkit daily maintenance
 # No Requires= on the service here: that starts the service whenever the timer starts, ie. at every boot. The image
 # cleanup then races the containers that are still starting and removes the images they need.
 
 [Timer]
-Unit=runkit-daily-maintenance.service
+Unit=${UNITPREFIX}runkit-daily-maintenance.service
 OnCalendar=*-*-* 03:00:00
 # Prevents the job from triggering immediately if the server was shut down when it was supposed to run (e.g., at 3:00 AM)
 Persistent=false
@@ -54,10 +81,10 @@ WantedBy=multi-user.target
 HERE
 
 ######### Runkit state reporting
-cat > /etc/systemd/system/runkit-state-reporting.service << HERE
+cat > "$UNITDIR/${UNITPREFIX}runkit-state-reporting.service" << HERE
 [Unit]
 Description=runkit state reporting
-Wants=runkit-state-reporting.timer
+Wants=${UNITPREFIX}runkit-state-reporting.timer
 
 [Service]
 Type=oneshot
@@ -69,13 +96,13 @@ ExecStart=/bin/bash "$WHRUNKIT_ROOT"/bin/runkit __state-report
 WantedBy=multi-user.target
 HERE
 
-cat > /etc/systemd/system/runkit-state-reporting.timer << HERE
+cat > "$UNITDIR/${UNITPREFIX}runkit-state-reporting.timer" << HERE
 [Unit]
 Description=runkit state reporting
-Requires=runkit-state-reporting.service
+Requires=${UNITPREFIX}runkit-state-reporting.service
 
 [Timer]
-Unit=runkit-state-reporting.service
+Unit=${UNITPREFIX}runkit-state-reporting.service
 OnCalendar=*-*-* *:0/5:30
 RandomizedDelaySec=30
 FixedRandomDelay=true
@@ -86,10 +113,10 @@ HERE
 
 
 ######### Load reporting
-cat > /etc/systemd/system/runkit-load-report.service << HERE
+cat > "$UNITDIR/${UNITPREFIX}runkit-load-report.service" << HERE
 [Unit]
 Description=runkit load reporter
-Wants=runkit-load-report.timer
+Wants=${UNITPREFIX}runkit-load-report.timer
 
 [Service]
 Type=oneshot
@@ -101,27 +128,32 @@ ExecStart=/bin/bash "$WHRUNKIT_ROOT"/bin/runkit __load-report
 WantedBy=multi-user.target
 HERE
 
-cat > /etc/systemd/system/runkit-load-report.timer << HERE
+cat > "$UNITDIR/${UNITPREFIX}runkit-load-report.timer" << HERE
 [Unit]
 Description=runkit load report
-Requires=runkit-load-report.service
+Requires=${UNITPREFIX}runkit-load-report.service
 
 [Timer]
-Unit=runkit-load-report.service
+Unit=${UNITPREFIX}runkit-load-report.service
 OnCalendar=*-*-* *:*:00
 
 [Install]
 WantedBy=multi-user.target
 HERE
 
-systemctl daemon-reload
-systemctl enable --now runkit-system-setup.service
-systemctl enable --now runkit-daily-maintenance.timer
-systemctl enable --now runkit-state-reporting.timer
-systemctl enable --now runkit-load-report.timer
+UNITS_TO_ENABLE=(runkit-system-setup.service runkit-daily-maintenance.timer runkit-state-reporting.timer runkit-load-report.timer)
 
-mkdir -p "$WHRUNKIT_DATADIR/_log"
-cat "$WHRUNKIT_ROOT/version" > "$WHRUNKIT_DATADIR/_log/.last-install-system-version"
-date > "$WHRUNKIT_DATADIR/_log/.last-install-system-date"
+if [ -n "$HAREBOOT" ]; then
+  # All units have WantedBy=multi-user.target. Set up the symlinks 'systemctl enable' would create
+  mkdir -p "$UNITDIR/multi-user.target.wants"
+  for UNIT in "${UNITS_TO_ENABLE[@]}"; do
+    ln -sfn "../${UNITPREFIX}$UNIT" "$UNITDIR/multi-user.target.wants/${UNITPREFIX}$UNIT"
+  done
+else
+  systemctl daemon-reload
+  for UNIT in "${UNITS_TO_ENABLE[@]}"; do
+    systemctl enable --now "$UNIT"
+  done
+fi
 
 echo "System-setup initialized!"
