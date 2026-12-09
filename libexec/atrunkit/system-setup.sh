@@ -36,4 +36,8 @@ if hash firewall-cmd 2>/dev/null ; then
   firewall-cmd --zone=public --add-service=https
 fi
 
+mkdir -p "$WHRUNKIT_DATADIR/_log"
+cat "$WHRUNKIT_ROOT/version" > "$WHRUNKIT_DATADIR/_log/.last-install-system-version"
+date > "$WHRUNKIT_DATADIR/_log/.last-install-system-date"
+
 exit 0
