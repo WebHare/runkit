@@ -47,6 +47,24 @@ function killcontainer()
   fi
 }
 
+# Join arguments into a command line for a systemd unit (eg ExecStart=). Arguments with unescaped whitespace are put in
+# double quotes, other arguments are passed as is (eg. those already escaped with printf %q, which systemd understands)
+function systemd_cmdline()
+{
+  local arg out=()
+  for arg in "$@"; do
+    if [[ "$arg" =~ (^|[^\\])[[:space:]] ]]; then # unescaped whitespace
+      arg="${arg//\\/\\\\}"
+      arg="${arg//\"/\\\"}"
+      arg="${arg//\$/\$\$}"
+      arg="${arg//%/%%}"
+      arg="\"$arg\""
+    fi
+    out+=("$arg")
+  done
+  echo "${out[*]}"
+}
+
 function configure_runkit_podman()
 {
   if [ -z "$WHRUNKIT_REGISTRYROOT" ]; then

@@ -35,7 +35,7 @@ while true; do
     ASSERVICE="1"
     shift
   elif [ "$1" == "--rescue" ]; then
-    TORUN=("/bin/sleep 604800")
+    TORUN=(bash -c "trap 'exit 0' TERM INT; sleep infinity & wait") # bash as pid 1 reaps orphaned processes (no zombies), the trap makes podman stop end the container right away
     shift
   elif [ "$1" == "--prepare" ]; then
     PREPARE="1"
@@ -191,7 +191,7 @@ NotifyAccess=all
 
 ExecStartPre=-podman stop "$CONTAINERNAME"
 ExecStartPre=-podman rm -f -v "$CONTAINERNAME"
-ExecStart=podman run ${CONTAINEROPTIONS[@]}
+ExecStart=podman run $(systemd_cmdline "${CONTAINEROPTIONS[@]}")
 ExecStartPost=-"$WHRUNKIT_ROOT/bin/runkit" __oncontainerchange started "$CONTAINERNAME"
 ExecStopPost=-"$WHRUNKIT_ROOT/bin/runkit" __oncontainerchange stopped "$CONTAINERNAME"
 # Tell systemd to use podman or it will try to signal conmon which won't understand
